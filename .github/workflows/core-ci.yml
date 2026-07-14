@@ -57,8 +57,13 @@ jobs:
       - name: Build
         run: cmake --build core/build --config Release -j
 
-      - name: Test
+      - name: Test (Linux)
+        if: runner.os == 'Linux'
         run: ctest --test-dir core/build -C Release --output-on-failure
+
+      - name: Test (macOS/Windows, excludes tests requiring a real Docker sandbox)
+        if: runner.os != 'Linux'
+        run: ctest --test-dir core/build -C Release --output-on-failure --exclude-regex "RealDockerSandbox|MasterOrchestratorTest\."
 
       - name: Run data-layer verification tool (Linux/macOS)
         if: runner.os != 'Windows'
